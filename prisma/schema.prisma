@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         Int       @id @default(autoincrement())
+  name       String?
+  email      String?   @unique
+  responses  Response[]
+  createdAt  DateTime  @default(now())
+}
+
+model Question {
+  id         Int       @id @default(autoincrement())
+  text       String
+  order      Int       @unique
+  options    Option[]
+  createdAt  DateTime  @default(now())
+}
+
+model Option {
+  id          Int      @id @default(autoincrement())
+  questionId  Int
+  text        String
+
+  // bobot tiap dimensi MBTI
+  scoreE      Int      @default(0)
+  scoreI      Int      @default(0)
+  scoreS      Int      @default(0)
+  scoreN      Int      @default(0)
+  scoreT      Int      @default(0)
+  scoreF      Int      @default(0)
+  scoreJ      Int      @default(0)
+  scoreP      Int      @default(0)
+
+  question    Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+}
+
+model Response {
+  id         Int       @id @default(autoincrement())
+  userId     Int?
+  createdAt  DateTime  @default(now())
+  answers    Answer[]
+  result     Result?
+  user       User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
+model Answer {
+  id          Int       @id @default(autoincrement())
+  responseId  Int
+  questionId  Int
+  optionId    Int
+
+  response    Response  @relation(fields: [responseId], references: [id], onDelete: Cascade)
+}
+
+model Result {
+  id          Int       @id @default(autoincrement())
+  responseId  Int       @unique
+  type        String
+  details     String?   @db.Text
+  response    Response  @relation(fields: [responseId], references: [id], onDelete: Cascade)
+}
